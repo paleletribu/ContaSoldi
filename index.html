@@ -1,0 +1,1188 @@
+<!doctype html><html lang="it"><head><meta charset=utf8><meta name="theme-color" content="#2748CF"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Conta Soldi</title>
+<script>
+/* Aggiornamento online: la versione più recente scaricata da GitHub Pages è salvata nel telefono e, se più nuova di questa, parte al posto di questa */
+window.__MKB="Mk 34";window.__UPD_URL="https://paleletribu.github.io/ContaSoldi/index.html";
+(function(){try{
+  var t=localStorage.getItem('cs_upd');if(!t)return;
+  var m=/window\.__MKB="Mk (\d+)"/.exec(t);if(!m||+m[1]<=34)return;
+  var n=m[1];
+  if(localStorage.getItem('cs_bad')===n)return;
+  if(localStorage.getItem('cs_try')===n&&localStorage.getItem('cs_ok')!==n){localStorage.setItem('cs_bad',n);return;}
+  localStorage.setItem('cs_try',n);
+  window.__SWAP=1;
+  document.addEventListener('DOMContentLoaded',function(){window.__SWAP=0;document.open();document.write(t);document.close();});
+}catch(e){}})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Spline+Sans+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: header fisso con i totali, tre schede a pagina intera, barra di navigazione in basso. Tagli resi con i colori reali di monete e banconote euro. */
+:root{
+  --bg:#EDF0F6; --surface:#FFFFFF; --surface-2:#F4F6FA; --line:#D8DEEA;
+  --ink:#101828; --ink-2:#47536A; --ink-3:#76829A;
+  --accent:#2748CF; --accent-ink:#FFFFFF; --accent-soft:#E2E8FC;
+  --ok:#0E7656; --ok-soft:#D9F2E8; --warn:#8F5200; --warn-soft:#FCEBC9; --bad:#B0221A; --bad-soft:#FCE1DE;
+  --gold:#D9B24C; --silver:#C9CFD8; --copper:#C47A50; --coin-ink:#1F1A0A;
+  --n5:#5F6C73; --n10:#C8433A; --n20:#3A78C2; --n50:#B85F12; --n100:#357A47;
+  --font-body:'Figtree',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --font-num:'Spline Sans Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0B101B; --surface:#141B2A; --surface-2:#1A2336; --line:#28344E;
+    --ink:#EBF0FB; --ink-2:#AAB5CB; --ink-3:#7D899F;
+    --accent:#93AAFF; --accent-ink:#0B101B; --accent-soft:#1F2B55;
+    --ok:#57D8A7; --ok-soft:#12372C; --warn:#F3B958; --warn-soft:#3A2B10; --bad:#FF8C80; --bad-soft:#3D1815;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0B101B; --surface:#141B2A; --surface-2:#1A2336; --line:#28344E;
+  --ink:#EBF0FB; --ink-2:#AAB5CB; --ink-3:#7D899F;
+  --accent:#93AAFF; --accent-ink:#0B101B; --accent-soft:#1F2B55;
+  --ok:#57D8A7; --ok-soft:#12372C; --warn:#F3B958; --warn-soft:#3A2B10; --bad:#FF8C80; --bad-soft:#3D1815;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.4;-webkit-text-size-adjust:100%}
+button,input{font:inherit;color:inherit}
+.num{font-family:var(--font-num);font-variant-numeric:tabular-nums;font-weight:500}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+.top-in{max-width:560px;margin:0 auto;padding:12px 16px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.eyebrow{display:block;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+#hGrand{display:block;font-size:30px;line-height:1.15;font-weight:600;letter-spacing:-.01em}
+.split{margin:0;display:grid;gap:2px;text-align:right}
+.split div{display:flex;gap:8px;justify-content:flex-end;align-items:baseline}
+.split dt{font-size:12px;color:var(--ink-3)}
+.split dd{margin:0;font-size:14px;color:var(--ink-2)}
+
+main{max-width:560px;margin:0 auto;padding:16px 16px 132px}
+section[data-tab]{display:flex;flex-direction:column;gap:16px}
+.sec-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:4px}
+.sec-head h2{margin:0;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+.sec-head span{font-size:15px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px}
+.rows{list-style:none;margin:0;padding:2px 14px;background:var(--surface);border:1px solid var(--line);border-radius:14px}
+.rows li{display:grid;grid-template-columns:44px minmax(0,auto) minmax(0,1fr);gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.rows li.first{border-top:0}
+.rows.flat li{grid-template-columns:minmax(0,1fr) auto auto;gap:16px;padding:12px 0}
+.rows.flat .lab{font-weight:600}
+.rows.flat .pz{color:var(--ink-2)}
+.rows.flat .val{min-width:96px;text-align:right}
+.rows li[hidden]{display:none}
+.amt{display:flex;flex-direction:column;align-items:flex-end;text-align:right;min-width:0}
+.amt .v{font-size:15px}
+.amt .v.zero{color:var(--ink-3)}
+.amt .sub{font-size:12px;color:var(--ink-3)}
+
+.coin{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;color:var(--coin-ink);box-shadow:inset 0 0 0 2px rgba(0,0,0,.14)}
+.coin.c2{background:radial-gradient(circle,var(--silver) 0 54%,var(--gold) 56% 100%)}
+.coin.c1{background:radial-gradient(circle,var(--gold) 0 54%,var(--silver) 56% 100%)}
+.coin.g{background:var(--gold)}
+.coin.r{background:var(--copper)}
+.note{width:44px;height:28px;border-radius:4px;display:grid;place-items:center;font-weight:700;font-size:13px;color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.28)}
+.note.n5{background:var(--n5)} .note.n10{background:var(--n10)} .note.n20{background:var(--n20)} .note.n50{background:var(--n50)} .note.n100{background:var(--n100)}
+
+.stepper{display:flex;align-items:center;gap:6px}
+.stepper button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);font-size:20px;line-height:1;cursor:pointer;display:grid;place-items:center}
+.stepper button:active{background:var(--accent-soft)}
+.stepper button:disabled{opacity:.35;cursor:default}
+.stepper input{width:68px;height:40px;text-align:center;font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:18px;font-weight:600;border:1px solid var(--line);border-radius:10px;background:var(--surface);min-width:0}
+.stepper input.zero{color:var(--ink-3);font-weight:500}
+
+.field{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);padding:4px 14px}
+.field input{flex:1;min-width:0;border:0;background:transparent;font-family:var(--font-num);font-size:28px;font-weight:600;padding:6px 0}
+.field input:focus-visible{outline:none}
+.field:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+.field .unit{font-size:20px;color:var(--ink-3)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer;font-family:var(--font-num);font-size:14px}
+.chip[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+.lots{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.lots .lab{min-width:0}
+.lots .lab strong{display:block;font-size:16px}
+.lots .lab small{color:var(--ink-3);font-size:13px}
+.link{border:0;background:none;color:var(--accent);font-weight:600;padding:8px 0;cursor:pointer;min-height:40px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-weight:600;cursor:pointer}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap}
+
+.pill{display:inline-block;padding:5px 12px;border-radius:999px;font-size:14px;font-weight:700}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.bad{background:var(--bad-soft);color:var(--bad)}
+.status{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.status .big{font-size:22px;font-weight:600}
+.note-msg{margin:0;color:var(--ink-2);font-size:14px}
+
+dl.lines{margin:0;display:grid;gap:10px}
+dl.lines div{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+dl.lines dt{color:var(--ink-2);min-width:0}
+dl.lines dd{margin:0;text-align:right}
+dl.lines .total{border-top:1px solid var(--line);padding-top:12px;font-weight:700}
+dl.lines .total dt{color:var(--ink)}
+dl.lines .total dd{font-size:20px}
+.scroll-x{overflow-x:auto}
+pre#summary{margin:0;font-family:var(--font-num);font-size:13px;line-height:1.55;white-space:pre;padding:12px;background:var(--surface-2);border-radius:10px;min-width:0}
+.dest{display:grid;gap:8px}
+.dest label{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.dest label span{min-width:0}
+.dest .mini{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);padding:2px 10px;flex:0 0 140px}
+.dest .mini input{width:100%;min-width:0;border:0;background:transparent;text-align:right;font-family:var(--font-num);font-size:16px;padding:8px 0}
+.dest .mini input:focus-visible{outline:none}
+.dest .mini:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+.help{margin:0;color:var(--ink-3);font-size:13px}
+.confirm{display:flex;flex-direction:column;gap:10px}
+
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+.tabs-in{max-width:560px;margin:0 auto;display:flex}
+.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px 10px;border:0;background:none;color:var(--ink-3);font-size:12px;font-weight:600;cursor:pointer;min-height:56px}
+.tabs button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabs button[aria-current="page"]{color:var(--accent)}
+.sig{margin-top:24px;text-align:center;font-family:var(--font-num);font-size:12px;color:var(--ink-3)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:14px;font-weight:600;z-index:7;max-width:calc(100% - 32px)}
+/* Effetto di scorrimento quando cambia la scheda: entra da destra andando avanti, da sinistra tornando indietro */
+main{overflow-x:clip}
+@keyframes tabInNext{from{opacity:0;transform:translateX(36px)}to{opacity:1;transform:none}}
+@keyframes tabInPrev{from{opacity:0;transform:translateX(-36px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:no-preference){
+  section[data-tab].in-next{animation:tabInNext .5s cubic-bezier(.22,.8,.3,1)}
+  section[data-tab].in-prev{animation:tabInPrev .5s cubic-bezier(.22,.8,.3,1)}
+}
+/* Pagine di conteggio: barra con le schede colorate, modifica nome/colore, pagina Totale */
+.pagehead{display:flex;align-items:center;gap:8px}
+.pagebar{position:relative;flex:1;min-width:0;display:flex;gap:8px;padding:2px 0 4px;scrollbar-width:none}
+.pagebar::-webkit-scrollbar{display:none}
+.pgchip{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:40px;max-width:200px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-weight:600;font-size:14px;cursor:pointer}
+.pgchip .dot{width:12px;height:12px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
+.pgchip .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pgchip[aria-selected="true"]{border-color:transparent}
+.pgchip.add{font-size:22px;line-height:1;padding:0 16px;color:var(--accent)}
+.pg-edit-btn{flex:none;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink-2);display:grid;place-items:center;cursor:pointer;padding:0}
+.pg-edit-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pg-edit-btn[aria-expanded="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.pg-edit{display:flex;flex-direction:column;gap:10px}
+.pg-name{width:100%;min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);padding:0 14px;font-size:18px;font-weight:600}
+.swatches{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sw{width:40px;height:40px;border-radius:50%;border:3px solid var(--surface);box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0}
+.sw[aria-pressed="true"]{box-shadow:0 0 0 3px var(--ink)}
+.sw-custom{width:40px;height:40px;padding:0;border:1px solid var(--line);border-radius:50%;background:none;cursor:pointer;overflow:hidden}
+#tab-conta .rows{border-top:3px solid var(--pc,var(--line))}
+.rows.pgs li{grid-template-columns:16px minmax(0,1fr) auto;gap:12px;padding:12px 0;cursor:pointer}
+.pgdot{width:16px;height:16px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
+.pgs .nm{min-width:0}
+.pgs .nm strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pgs .nm small{color:var(--ink-3);font-size:12px}
+/* Azzera conteggio ed Elimina pagina affiancati */
+.btn-row.one{flex-wrap:nowrap;gap:8px}
+.btn-row.one .btn{flex:1 1 0;min-width:0;padding:0 10px;font-size:14px;white-space:nowrap}
+/* Tastiera aperta: barra in basso nascosta e spazio extra in fondo, così si può sempre scorrere fino all'ultima riga */
+body.kb .tabs{display:none}
+body.kb main{padding-bottom:60vh}
+body.kb .toast{bottom:16px}
+@media (prefers-reduced-motion:no-preference){.stepper button{transition:background .12s}}
+/* Stampa diretta su stampante Bluetooth */
+.pr-set{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pr-set select{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);padding:0 10px;font-size:15px}
+#prStatus{min-height:1.4em}
+.pr-chk{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}
+.pr-chk input{width:22px;height:22px;accent-color:var(--accent);flex:none}
+.btn:disabled{opacity:.5;cursor:default}
+/* Aggiornamenti online */
+.upd-row{margin-top:24px;display:flex;flex-direction:column;align-items:center;gap:0}
+.upd-row .help{text-align:center;min-height:1.4em}
+.upd-row + .sig{margin-top:8px}
+.updb{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:8;background:var(--accent);color:var(--accent-ink);border-radius:14px;padding:12px 14px;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:10px;box-shadow:0 4px 18px rgba(0,0,0,.3)}
+.updb button{background:var(--accent-ink);color:var(--accent);border:0;border-radius:10px;padding:10px 14px;font-weight:700;min-height:40px;cursor:pointer}
+</style>
+
+<header class="top">
+  <div class="top-in">
+    <div>
+      <span class="eyebrow">Totale contato</span>
+      <strong id="hGrand" class="num"></strong>
+    </div>
+    <dl class="split">
+      <div><dt>Monete</dt><dd id="hCoins" class="num"></dd></div>
+      <div><dt>Banconote</dt><dd id="hNotes" class="num"></dd></div>
+    </dl>
+  </div>
+</header>
+
+<main>
+  <section data-tab="conta" id="tab-conta">
+    <div class="pagehead">
+      <div class="pagebar scroll-x" id="pageBar" role="tablist" aria-label="Pagine di conteggio"></div>
+      <button class="pg-edit-btn" id="pgEditBtn" type="button" aria-expanded="false" aria-controls="pgEdit" aria-label="Modifica nome e colore della pagina"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button>
+    </div>
+    <div class="card pg-edit" id="pgEdit" hidden>
+      <label class="eyebrow" for="pgName">Nome pagina</label>
+      <input id="pgName" class="pg-name" type="text" maxlength="20" autocomplete="off" enterkeyhint="done">
+      <span class="eyebrow">Colore</span>
+      <div class="swatches"><span id="pgSwatches" style="display:contents"></span><input type="color" id="pgColor" class="sw-custom" aria-label="Colore personalizzato"></div>
+    </div>
+    <div class="sec-head"><h2>Monete</h2><span id="coinTotal" class="num"></span></div>
+    <ul class="rows" id="coinRows"></ul>
+    <div class="sec-head"><h2>Banconote</h2><span id="noteTotal" class="num"></span></div>
+    <ul class="rows" id="noteRows"></ul>
+    <div class="card confirm" id="resetCard">
+      <div class="btn-row one" id="resetAsk">
+        <button class="btn danger" id="resetBtn" type="button">Azzera conteggio</button>
+        <button class="btn danger" id="pgDelBtn" type="button">Elimina pagina</button>
+      </div>
+      <div id="pgDelConfirm" hidden>
+        <p class="note-msg" id="pgDelMsg" style="margin-bottom:10px"></p>
+        <div class="btn-row">
+          <button class="btn danger" id="pgDelYes" type="button">Sì, elimina</button>
+          <button class="btn" id="pgDelNo" type="button">Annulla</button>
+        </div>
+      </div>
+      <div id="resetConfirm" hidden>
+        <p class="note-msg" id="resetMsg" style="margin-bottom:10px">Tutte le quantità tornano a zero. La cifra per gruppo resta com'è.</p>
+        <div class="btn-row">
+          <button class="btn danger" id="resetYes" type="button">Sì, azzera tutto</button>
+          <button class="btn" id="resetNo" type="button">Annulla</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section data-tab="totale" id="tab-totale" hidden>
+    <div class="sec-head"><h2>Per pagina</h2><span id="totPagesCount" class="num"></span></div>
+    <ul class="rows pgs" id="totPages"></ul>
+    <div class="card">
+      <dl class="lines">
+        <div><dt>Monete</dt><dd id="totCoins" class="num"></dd></div>
+        <div><dt>Banconote</dt><dd id="totNotes" class="num"></dd></div>
+        <div class="total"><dt>Totale</dt><dd id="totAll" class="num"></dd></div>
+      </dl>
+    </div>
+    <div class="sec-head"><h2>Monete di tutte le pagine</h2><span id="totCoinsHead" class="num"></span></div>
+    <ul class="rows flat" id="totCoinRows"></ul>
+    <div class="sec-head"><h2>Banconote di tutte le pagine</h2><span id="totNotesHead" class="num"></span></div>
+    <ul class="rows flat" id="totNoteRows"></ul>
+    <div class="card confirm">
+      <div class="btn-row" id="allAsk"><button class="btn danger" id="allBtn" type="button">Azzera tutti i conti</button></div>
+      <div id="allConfirm" hidden>
+        <p class="note-msg" id="allMsg" style="margin-bottom:10px"></p>
+        <div class="btn-row">
+          <button class="btn danger" id="allYes" type="button">Sì, azzera tutto</button>
+          <button class="btn" id="allNo" type="button">Annulla</button>
+        </div>
+      </div>
+    </div>
+    <p class="help">Tocca una pagina per aprirla. Gruppi, Resto e Stampa usano il totale di tutte le pagine.</p>
+  </section>
+
+  <section data-tab="gruppi" id="tab-gruppi" hidden>
+    <div class="card">
+      <span class="eyebrow">Cifra da raggiungere per ogni gruppo</span>
+      <div class="field" style="margin-top:8px"><input id="targetInput" type="text" inputmode="decimal" autocomplete="off" aria-label="Cifra per gruppo in euro"><span class="unit">€</span></div>
+      <div class="chips" id="targetChips"></div>
+    </div>
+    <div class="card lots">
+      <div class="lab"><strong>Numero di gruppi</strong><small id="lotsNote"></small></div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <button class="link" id="lotsAuto" type="button" hidden>Auto</button>
+        <div id="lotsStepper"></div>
+      </div>
+    </div>
+    <p class="note-msg" id="emptyMsg" hidden>Inserisci prima le monete nella scheda Conta.</p>
+    <div class="sec-head"><h2>Pezzi in ogni gruppo</h2><span id="groupSum" class="num"></span></div>
+    <ul class="rows" id="groupRows"></ul>
+    <div class="card status">
+      <div><span class="eyebrow">Valore di un gruppo</span><span class="big num" id="groupBig"></span></div>
+      <span class="pill" id="groupPill"></span>
+    </div>
+    <p class="note-msg" id="shortMsg" hidden></p>
+    <div class="btn-row"><button class="btn" id="autoBtn" type="button" hidden>Ricalcola in automatico</button></div>
+    <p class="help">La cifra per gruppo è sempre un multiplo di 25 €: cambiando il numero di gruppi si adegua da sola. Le quantità sono calcolate come nel foglio, in proporzione alle monete contate. Cambiale con più e meno finché lo stato dice Quadra. Sotto ogni taglio vedi quante monete restano fuori dai gruppi. Il calcolo usa le monete di tutte le pagine Conta.</p>
+  </section>
+
+  <section data-tab="resto" id="tab-resto" hidden>
+    <div class="sec-head"><h2>Monete avanzate</h2><span id="restoTotal" class="num"></span></div>
+    <p class="note-msg" id="restoEmpty" hidden>Nessuna moneta avanzata.</p>
+    <ul class="rows flat" id="restoRows"></ul>
+    <div class="card">
+      <dl class="lines">
+        <div><dt>Monete contate</dt><dd id="rsCoins" class="num"></dd></div>
+        <div><dt id="rsGroupsLab">Nei gruppi</dt><dd id="rsGroups" class="num"></dd></div>
+        <div class="total"><dt>Resto</dt><dd id="rsLeft" class="num"></dd></div>
+      </dl>
+    </div>
+    <p class="help">Il resto cambia quando modifichi i pezzi nella scheda Gruppi.</p>
+  </section>
+
+  <section data-tab="stampa" id="tab-stampa" hidden>
+    <div class="sec-head"><h2 id="stGroupsHead">Pezzi per gruppo</h2><span id="stGroupsTot" class="num"></span></div>
+    <ul class="rows flat" id="stGroupRows"></ul>
+    <div class="sec-head"><h2>Banconote</h2><span id="stNotesTot" class="num"></span></div>
+    <ul class="rows flat" id="stNoteRows"></ul>
+    <div class="card">
+      <dl class="lines">
+        <div><dt id="lnGroupsLab">Gruppi</dt><dd id="lnGroups" class="num"></dd></div>
+        <div><dt>Resto monete</dt><dd id="lnLeft" class="num"></dd></div>
+        <div><dt>Banconote</dt><dd id="lnNotes" class="num"></dd></div>
+        <div class="total"><dt>Totale</dt><dd id="lnTotal" class="num"></dd></div>
+      </dl>
+    </div>
+    <div class="sec-head"><h2>Testo da copiare</h2></div>
+    <div class="scroll-x"><pre id="summary"></pre></div>
+    <div class="btn-row"><button class="btn primary" id="copyBtn" type="button">Copia riepilogo</button></div>
+    <div class="sec-head"><h2>Stampante Bluetooth</h2></div>
+    <div class="card confirm">
+      <label class="pr-set"><span>Stampante</span>
+        <select id="prProto"><option value="cat">MX06 e simili (gatto)</option><option value="escpos">ESC/POS</option></select>
+      </label>
+      <label class="pr-set"><span>Intensità <b id="prDensVal">7</b></span>
+        <input type="range" id="prDens" min="1" max="9" step="1" value="7" style="flex:1;max-width:210px;accent-color:var(--accent)">
+      </label>
+      <label class="pr-set"><span>Dimensione testo</span>
+        <select id="prSize"><option value="n">Normale</option><option value="g">Grande</option><option value="x">Molto grande</option></select>
+      </label>
+      <span class="eyebrow">Cosa stampare</span>
+      <label class="pr-chk"><input type="checkbox" data-pr="head" checked><span>Titolo e data</span></label>
+      <label class="pr-chk"><input type="checkbox" data-pr="tot" checked><span>Totali (monete, banconote, totale)</span></label>
+      <label class="pr-chk"><input type="checkbox" data-pr="pag" checked><span>Totali per pagina</span></label>
+      <label class="pr-chk"><input type="checkbox" data-pr="grp" checked><span>Gruppi</span></label>
+      <label class="pr-chk"><input type="checkbox" data-pr="res" checked><span>Resto monete</span></label>
+      <label class="pr-chk"><input type="checkbox" data-pr="ban" checked><span>Banconote</span></label>
+      <div class="btn-row"><button class="btn primary" id="prBtn" type="button">Stampa riepilogo</button></div>
+      <p class="help" id="prStatus">La prima volta scegli la stampante dall'elenco Bluetooth.</p>
+    </div>
+  </section>
+
+  <div class="upd-row"><button class="link" id="updBtn" type="button">Controlla aggiornamenti</button><p class="help" id="updMsg" role="status"></p></div>
+  <footer class="sig">CxAdGeM_Fp · Mk 34</footer>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<nav class="tabs" aria-label="Sezioni">
+  <div class="tabs-in">
+    <button type="button" data-go="conta"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="M7 12.5V16c0 1.7 2.2 3 5 3s5-1.3 5-3v-3.5"/></svg>Conta</button>
+    <button type="button" data-go="totale"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5H7l5.5 7L7 19h11"/></svg>Totale</button>
+    <button type="button" data-go="gruppi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/></svg>Gruppi</button>
+    <button type="button" data-go="resto"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="4.5"/><circle cx="15.5" cy="15.5" r="4.5"/></svg>Resto</button>
+    <button type="button" data-go="stampa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Stampa</button>
+  </div>
+</nav>
+
+<script>
+(function(){
+'use strict';
+if(window.__SWAP)return;
+var COINS=[
+  {c:200,t:'2€',k:'c2',n:'monete da 2 euro'},{c:100,t:'1€',k:'c1',n:'monete da 1 euro'},
+  {c:50,t:'50c',k:'g',n:'monete da 50 centesimi'},{c:20,t:'20c',k:'g',n:'monete da 20 centesimi'},{c:10,t:'10c',k:'g',n:'monete da 10 centesimi'},
+  {c:5,t:'5c',k:'r',n:'monete da 5 centesimi'},{c:2,t:'2c',k:'r',n:'monete da 2 centesimi'},{c:1,t:'1c',k:'r',n:'monete da 1 centesimo'}
+];
+var NOTES=[
+  {c:10000,t:'100',k:'n100',n:'banconote da 100 euro'},{c:5000,t:'50',k:'n50',n:'banconote da 50 euro'},
+  {c:2000,t:'20',k:'n20',n:'banconote da 20 euro'},{c:1000,t:'10',k:'n10',n:'banconote da 10 euro'},{c:500,t:'5',k:'n5',n:'banconote da 5 euro'}
+];
+var TARGETS=['200','300','400','500'];
+var TABS=['conta','totale','gruppi','resto','stampa'];
+var KEY='contasoldi-v1';
+
+// <sheetgroups>
+function sheetGroups(B,T){
+  var A=[2,1,0.5,0.2,0.1],V=0,i;
+  for(i=0;i<5;i++)V+=A[i]*B[i];
+  if(!(V>0))return null;
+  function rd(x){return x<0?-Math.round(-x):Math.round(x);}
+  var r=B.map(function(b){return rd(b*T/V);}),d=r.slice();
+  var S=A[0]*r[0]+A[1]*r[1]+A[2]*r[2]+A[3]*r[3]+A[4]*r[4];
+  d[3]=r[3]-rd((S-T)/A[3]);
+  var S2=A[0]*r[0]+A[1]*r[1]+A[2]*r[2]+A[3]*d[3]+A[4]*r[4];
+  d[4]=r[4]-rd((S2-T)/A[4]);
+  return d;
+}
+// </sheetgroups>
+
+// <suggest>
+function suggest(counts,T,N,COINS){
+  var n=COINS.length,zero=[];for(var z=0;z<n;z++)zero.push(0);
+  if(T<=0||N<=0)return zero;
+  var total=0;for(var a=0;a<n;a++)total+=counts[a]*COINS[a].c;
+  if(!total)return zero;
+  var caps=[],star=[];
+  for(var i=0;i<n;i++){caps.push(Math.floor(counts[i]/N));star.push(Math.min(caps[i],counts[i]*T/total));}
+  var best=null;
+  var windows=[3,10,40];
+  for(var wi=0;wi<windows.length;wi++){
+    var w=windows[wi];
+    var stages=[new Map([[0,{cost:0,prev:0,p:0}]])];
+    for(var j=0;j<n;j++){
+      var d=COINS[j].c,lo=Math.max(0,Math.floor(star[j])-w),hi=Math.min(caps[j],Math.ceil(star[j])+w);
+      var next=new Map();
+      stages[j].forEach(function(e,s){
+        for(var p=lo;p<=hi;p++){
+          var ns=s+p*d;if(ns>T)break;
+          var cost=e.cost+(p-star[j])*(p-star[j])/(star[j]+1);
+          var cur=next.get(ns);
+          if(!cur||cost<cur.cost)next.set(ns,{cost:cost,prev:s,p:p});
+        }
+      });
+      stages.push(next);
+    }
+    var fin=stages[n],bs=-1,bc=Infinity;
+    fin.forEach(function(e,s){if(s>bs||(s===bs&&e.cost<bc)){bs=s;bc=e.cost;}});
+    if(bs<0)continue;
+    var pieces=zero.slice(),s2=bs;
+    for(var k=n;k>=1;k--){var en=stages[k].get(s2);pieces[k-1]=en.p;s2=en.prev;}
+    if(!best||bs>best.sum||(bs===best.sum&&bc<best.cost))best={pieces:pieces,sum:bs,cost:bc};
+    if(bs===T)break;
+  }
+  return best?best.pieces:zero;
+}
+// </suggest>
+
+function toInt(v){return Math.max(0,parseInt(v,10)||0);}
+var PALETTE=['#2748CF','#0E7656','#B0221A','#8F5200','#7A3FC4','#0F7D8C','#C2306B','#5B6B7F'];
+var MAXP=12;
+var DEFAULT={pages:[{id:'p1',name:'Conta',color:PALETTE[0],coins:[232,366,345,315,233,0,0,0],notes:[0,12,50,50,60]}],cur:'p1',target:'500',lots:null,manual:null,tab:'conta'};
+function mkPage(o,i){
+  return {id:(typeof o.id==='string'&&o.id)?o.id:'p'+(i+1),name:(typeof o.name==='string'?o.name:'Conta').slice(0,20),
+    color:/^#[0-9a-f]{6}$/i.test(o.color)?o.color:PALETTE[i%PALETTE.length],coins:o.coins.map(toInt),notes:o.notes.map(toInt)};
+}
+function load(){
+  var d=JSON.parse(JSON.stringify(DEFAULT));
+  try{
+    var o=JSON.parse(localStorage.getItem(KEY)||'null');
+    if(o){
+      if(Array.isArray(o.pages)){
+        var ps=o.pages.filter(function(p){return p&&Array.isArray(p.coins)&&p.coins.length===COINS.length&&Array.isArray(p.notes)&&p.notes.length===NOTES.length;}).slice(0,MAXP).map(mkPage);
+        if(ps.length){d.pages=ps;d.cur=ps[0].id;if(typeof o.cur==='string'&&ps.some(function(p){return p.id===o.cur;}))d.cur=o.cur;}
+      }else{
+        // dati salvati prima delle pagine: diventano la prima pagina
+        if(Array.isArray(o.coins)&&o.coins.length===COINS.length)d.pages[0].coins=o.coins.map(toInt);
+        if(Array.isArray(o.notes)&&o.notes.length===NOTES.length)d.pages[0].notes=o.notes.map(toInt);
+      }
+      if(typeof o.target==='string')d.target=o.target;
+      if(o.lots!=null&&isFinite(o.lots))d.lots=toInt(o.lots);
+      if(Array.isArray(o.manual)&&o.manual.length===COINS.length)d.manual=o.manual.map(toInt);
+      if(TABS.indexOf(o.tab)>=0)d.tab=o.tab;
+    }
+  }catch(e){}
+  return d;
+}
+var S=load();
+function curPage(){for(var i=0;i<S.pages.length;i++)if(S.pages[i].id===S.cur)return S.pages[i];S.cur=S.pages[0].id;return S.pages[0];}
+function sumArr(key,len){var a=[],i,j;for(i=0;i<len;i++){var s=0;for(j=0;j<S.pages.length;j++)s+=S.pages[j][key][i];a.push(s);}return a;}
+function pageSums(p){var c=0,n=0,i;for(i=0;i<COINS.length;i++)c+=p.coins[i]*COINS[i].c;for(i=0;i<NOTES.length;i++)n+=p.notes[i]*NOTES[i].c;return {c:c,n:n,t:c+n};}
+function pname(p){return (p.name||'').trim()||'Senza nome';}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+
+function fmtN(c){var neg=c<0;c=Math.abs(Math.round(c));var e=Math.floor(c/100),r=c%100;return(neg?'−':'')+String(e).replace(/\B(?=(\d{3})+(?!\d))/g,'.')+','+String(r).padStart(2,'0');}
+function fmt(c){return fmtN(c)+' €';}
+function parseEuro(s){s=String(s==null?'':s).replace(/[\s€]/g,'');if(!s)return 0;if(s.indexOf(',')>=0)s=s.replace(/\./g,'').replace(',','.');var v=parseFloat(s);return isFinite(v)&&v>0?Math.round(v*100):0;}
+function $(id){return document.getElementById(id);}
+
+var cache={key:'',val:null};
+function autoPieces(T,N,C){
+  var key=C.join(',')+'|'+T+'|'+N;
+  if(cache.key!==key){
+    var val=null;
+    if(T>0&&N>0){
+      var d=sheetGroups(C.slice(0,5),T/100);
+      if(d){
+        var p=d.concat([0,0,0]),ok=true,sum=0;
+        for(var i=0;i<p.length;i++){if(!(p[i]>=0)||p[i]*N>C[i])ok=false;sum+=p[i]*COINS[i].c;}
+        if(ok&&sum===T)val=p;
+      }
+    }
+    cache={key:key,val:val||suggest(C,T,N,COINS)};
+  }
+  return cache.val;
+}
+
+function calc(){
+  var coinTotal=0,noteTotal=0,i;
+  var C=sumArr('coins',COINS.length),Nn=sumArr('notes',NOTES.length);
+  for(i=0;i<COINS.length;i++)coinTotal+=C[i]*COINS[i].c;
+  for(i=0;i<NOTES.length;i++)noteTotal+=Nn[i]*NOTES[i].c;
+  var ps=pageSums(curPage());
+  var T=parseEuro(S.target);
+  var autoN=T>0?Math.floor(coinTotal/T):0;
+  var N=S.lots==null?autoN:S.lots;
+  var pieces=S.manual||autoPieces(T,N,C);
+  var groupSum=0,leftVal=0,left=[];
+  for(i=0;i<COINS.length;i++){groupSum+=pieces[i]*COINS[i].c;var l=C[i]-N*pieces[i];left.push(l);leftVal+=l*COINS[i].c;}
+  return {coinTotal:coinTotal,noteTotal:noteTotal,total:coinTotal+noteTotal,T:T,autoN:autoN,N:N,pieces:pieces,groupSum:groupSum,diff:T-groupSum,left:left,leftVal:leftVal,groupsVal:N*groupSum,C:C,Nn:Nn,pc:ps.c,pn:ps.n};
+}
+var M=calc();
+
+var steppers=[],updaters=[];
+function mkBtn(txt,label){var b=document.createElement('button');b.type='button';b.textContent=txt;b.setAttribute('aria-label',label);return b;}
+function stepper(id,aria,get,set,max){
+  var root=document.createElement('div');root.className='stepper';
+  var minus=mkBtn('−','Diminuisci '+aria),plus=mkBtn('+','Aumenta '+aria);
+  var input=document.createElement('input');
+  input.id=id;input.type='text';input.inputMode='numeric';input.pattern='[0-9]*';input.autocomplete='off';
+  input.setAttribute('enterkeyhint','next');input.setAttribute('aria-label',aria);
+  input.addEventListener('focus',function(){setTimeout(function(){try{input.select();}catch(e){}},0);});
+  input.addEventListener('input',function(){
+    var digits=input.value.replace(/\D/g,'');
+    if(digits!==input.value)input.value=digits;
+    var v=parseInt(digits,10)||0;if(v>99999)v=99999;
+    var m=max?max():Infinity;
+    if(v>m){v=m;input.value=String(v);}
+    set(v);update();
+  });
+  minus.addEventListener('click',function(){set(Math.max(0,get()-1));update();});
+  plus.addEventListener('click',function(){var m=max?max():Infinity;set(Math.min(m,get()+1));update();});
+  root.appendChild(minus);root.appendChild(input);root.appendChild(plus);
+  steppers.push(function(){
+    var v=get(),m=max?max():Infinity;
+    if(document.activeElement!==input)input.value=String(v);
+    else if(input.value!==''&&(parseInt(input.value,10)||0)!==v)input.value=String(v);
+    input.classList.toggle('zero',v===0);
+    minus.disabled=v<=0;plus.disabled=v>=m;
+  });
+  return root;
+}
+function glyph(def,isNote){var g=document.createElement('span');g.className=(isNote?'note ':'coin ')+def.k;g.textContent=def.t;g.setAttribute('aria-hidden','true');return g;}
+function amtBox(){var a=document.createElement('div');a.className='amt';var v=document.createElement('span');v.className='v num';var s=document.createElement('span');s.className='sub';a.appendChild(v);a.appendChild(s);return {root:a,v:v,s:s};}
+
+// Scheda Conta
+var coinRows=$('coinRows'),noteRows=$('noteRows'),groupRows=$('groupRows');
+var coinAmts=[],noteAmts=[],groupAmts=[],groupLis=[];
+COINS.forEach(function(d,i){
+  var li=document.createElement('li'),a=amtBox();
+  li.appendChild(glyph(d,false));
+  li.appendChild(stepper('coin-'+i,d.n,function(){return curPage().coins[i];},function(v){curPage().coins[i]=v;S.manual=null;},null));
+  li.appendChild(a.root);coinRows.appendChild(li);coinAmts.push(a);
+});
+NOTES.forEach(function(d,i){
+  var li=document.createElement('li'),a=amtBox();
+  li.appendChild(glyph(d,true));
+  li.appendChild(stepper('note-'+i,d.n,function(){return curPage().notes[i];},function(v){curPage().notes[i]=v;},null));
+  li.appendChild(a.root);noteRows.appendChild(li);noteAmts.push(a);
+});
+// Scheda Gruppi
+COINS.forEach(function(d,i){
+  var li=document.createElement('li'),a=amtBox();
+  li.appendChild(glyph(d,false));
+  li.appendChild(stepper('group-'+i,d.n+' per gruppo',function(){return M.pieces[i];},function(v){if(!S.manual)S.manual=M.pieces.slice();S.manual[i]=v;},function(){return Math.floor(M.C[i]/Math.max(1,M.N));}));
+  li.appendChild(a.root);groupRows.appendChild(li);groupAmts.push(a);groupLis.push(li);
+});
+$('lotsStepper').appendChild(stepper('lots','numero di gruppi',function(){return M.N;},function(v){
+    v=Math.min(v,99);S.manual=null;
+    if(v>=1&&M.coinTotal>0){
+      var t=Math.max(2500,Math.floor(M.coinTotal/v/2500)*2500);
+      S.target=String(t/100);
+      S.lots=(v===Math.floor(M.coinTotal/t))?null:v;
+    }else S.lots=(v===M.autoN)?null:v;
+  },function(){return 99;}));
+
+function flatRow(label,list){
+  var li=document.createElement('li'),a=document.createElement('span'),b=document.createElement('span'),c=document.createElement('span');
+  a.className='lab';a.textContent=label;b.className='num pz';c.className='num val';
+  li.appendChild(a);li.appendChild(b);li.appendChild(c);list.appendChild(li);
+  return {li:li,b:b,c:c};
+}
+var totC=COINS.map(function(d){return flatRow(fmtN(d.c)+' €',$('totCoinRows'));});
+var totN=NOTES.map(function(d){return flatRow(fmtN(d.c)+' €',$('totNoteRows'));});
+var restoR=COINS.map(function(d){return flatRow(fmtN(d.c)+' €',$('restoRows'));});
+var stG=COINS.map(function(d){return flatRow(fmtN(d.c)+' €',$('stGroupRows'));});
+var stN=NOTES.map(function(d){return flatRow(fmtN(d.c)+' €',$('stNoteRows'));});
+function markFirst(){
+  document.querySelectorAll('.rows').forEach(function(ul){
+    var found=false;
+    Array.prototype.forEach.call(ul.children,function(li){
+      var first=!found&&!li.hidden;if(first)found=true;li.classList.toggle('first',first);
+    });
+  });
+}
+
+var targetInput=$('targetInput');
+TARGETS.forEach(function(t){
+  var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=t+' €';b.dataset.v=t;
+  b.addEventListener('click',function(){S.target=t;S.lots=null;S.manual=null;targetInput.value=t;update();});
+  $('targetChips').appendChild(b);
+});
+targetInput.value=S.target;
+targetInput.addEventListener('input',function(){S.target=targetInput.value;S.lots=null;S.manual=null;update();});
+targetInput.addEventListener('change',function(){
+  var v=parseEuro(S.target);
+  if(v>0){S.target=String(Math.max(2500,Math.round(v/2500)*2500)/100);S.lots=null;S.manual=null;}
+  targetInput.value=S.target;update();
+});
+targetInput.addEventListener('focus',function(){setTimeout(function(){try{targetInput.select();}catch(e){}},0);});
+$('lotsAuto').addEventListener('click',function(){S.lots=null;S.manual=null;update();});
+$('autoBtn').addEventListener('click',function(){S.manual=null;update();});
+
+function setPill(el,kind,text){el.className='pill '+kind;el.textContent=text;}
+function pad(s,n){s=String(s);while(s.length<n)s=' '+s;return s;}
+function padR(s,n){s=String(s);while(s.length<n)s=s+' ';return s;}
+
+function buildText(sel){
+  function on(k){return !sel||sel[k]!==false;}
+  var B=[],L;
+  if(on('head'))B.push(['CONTA SOLDI · '+new Date().toLocaleDateString('it-IT')]);
+  if(on('tot'))B.push([padR('Monete',10)+pad(fmtN(M.coinTotal),10)+' €',padR('Banconote',10)+pad(fmtN(M.noteTotal),10)+' €',padR('Totale',10)+pad(fmtN(M.total),10)+' €']);
+  if(on('pag')&&S.pages.length>1){
+    L=['PAGINE'];
+    S.pages.forEach(function(p){L.push(padR(pname(p).slice(0,16),16)+pad(fmtN(pageSums(p).t),10)+' €');});
+    B.push(L);
+  }
+  if(on('grp')&&M.N>0){
+    L=['GRUPPI da '+(M.groupSum%1===0?String(M.groupSum):fmtN(M.groupSum))+' €'];
+    COINS.forEach(function(d,i){if(M.pieces[i]>0)L.push(pad(fmtN(d.c),6)+' € '+pad(M.pieces[i],5)+' pz '+pad(fmtN(M.pieces[i]*d.c),9)+' €');});
+    B.push(L);
+  }
+  if(on('res')){
+    L=['RESTO MONETE'];
+    var any=false;
+    COINS.forEach(function(d,i){if(M.left[i]>0){any=true;L.push(pad(fmtN(d.c),6)+' € '+pad(M.left[i],5)+' pz '+pad(fmtN(M.left[i]*d.c),9)+' €');}});
+    if(!any)L.push('  nessuno');
+    L.push(padR('Totale resto',18)+pad(fmtN(M.leftVal),9)+' €');
+    B.push(L);
+  }
+  if(on('ban')){
+    L=['BANCONOTE'];
+    var anyN=false;
+    NOTES.forEach(function(d,i){if(M.Nn[i]>0){anyN=true;L.push(pad(fmtN(d.c),6)+' € '+pad(M.Nn[i],5)+' pz '+pad(fmtN(M.Nn[i]*d.c),9)+' €');}});
+    if(!anyN)L.push('  nessuna');
+    B.push(L);
+  }
+  return B.map(function(x){return x.join('\n');}).join('\n\n');
+}
+
+var toastTimer=null;
+function toast(msg){var t=$('toast');t.textContent=msg;t.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.hidden=true;},2200);}
+
+function update(){
+  M=calc();save();
+  $('hGrand').textContent=fmt(M.total);
+  $('hCoins').textContent=fmt(M.coinTotal);
+  $('hNotes').textContent=fmt(M.noteTotal);
+  $('coinTotal').textContent=fmt(M.pc);
+  $('noteTotal').textContent=fmt(M.pn);
+  COINS.forEach(function(d,i){
+    var v=curPage().coins[i]*d.c;coinAmts[i].v.textContent=fmt(v);coinAmts[i].v.classList.toggle('zero',v===0);
+    var g=M.pieces[i]*d.c;groupAmts[i].v.textContent=fmt(g);groupAmts[i].v.classList.toggle('zero',g===0);
+    groupAmts[i].s.textContent='resto '+M.left[i];
+    groupLis[i].hidden=M.C[i]===0;
+  });
+  NOTES.forEach(function(d,i){var v=curPage().notes[i]*d.c;noteAmts[i].v.textContent=fmt(v);noteAmts[i].v.classList.toggle('zero',v===0);});
+  steppers.forEach(function(f){f();});
+
+  // Gruppi
+  $('emptyMsg').hidden=M.coinTotal>0;
+  if(document.activeElement!==targetInput)targetInput.value=S.target;
+  $('groupSum').textContent=M.T>0?'obiettivo '+fmt(M.T):'';
+  $('groupBig').textContent=fmt(M.groupSum);
+  if(M.T<=0)setPill($('groupPill'),'warn','Imposta la cifra');
+  else if(M.diff===0)setPill($('groupPill'),'ok','Quadra');
+  else if(M.diff>0)setPill($('groupPill'),'warn','Mancano '+fmt(M.diff));
+  else setPill($('groupPill'),'bad','Eccedono '+fmt(-M.diff));
+  var sm=$('shortMsg');
+  if(M.T>0&&M.autoN===0&&S.lots==null){sm.hidden=false;sm.textContent='Le monete contate ('+fmt(M.coinTotal)+') non bastano per un gruppo da '+fmt(M.T)+'.';}
+  else sm.hidden=true;
+  $('lotsNote').textContent=S.lots==null?'Calcolato dalle monete contate':'Scelto a mano (automatico: '+M.autoN+')';
+  $('lotsAuto').hidden=S.lots==null;
+  $('autoBtn').hidden=!S.manual;
+  document.querySelectorAll('#targetChips .chip').forEach(function(c){c.setAttribute('aria-pressed',String(parseEuro(c.dataset.v)===M.T));});
+
+  // Riepilogo
+  $('lnGroupsLab').textContent=M.N+(M.N===1?' gruppo da ':' gruppi da ')+fmt(M.groupSum);
+  $('lnGroups').textContent=fmt(M.groupsVal);
+  $('lnLeft').textContent=fmt(M.leftVal);
+  $('lnNotes').textContent=fmt(M.noteTotal);
+  $('lnTotal').textContent=fmt(M.groupsVal+M.leftVal+M.noteTotal);
+  $('summary').textContent=buildText();
+
+  // Resto e Stampa
+  var anyL=false;
+  COINS.forEach(function(d,i){
+    var r=restoR[i];r.li.hidden=M.left[i]<=0;if(M.left[i]>0)anyL=true;
+    r.b.textContent=M.left[i]+' pz';r.c.textContent=fmt(M.left[i]*d.c);
+    var g=stG[i];g.li.hidden=M.pieces[i]<=0;
+    g.b.textContent=M.pieces[i]+' pz';g.c.textContent=fmt(M.pieces[i]*d.c);
+  });
+  NOTES.forEach(function(d,i){
+    var n=stN[i];n.li.hidden=M.Nn[i]<=0;
+    n.b.textContent=M.Nn[i]+' pz';n.c.textContent=fmt(M.Nn[i]*d.c);
+  });
+  $('restoEmpty').hidden=anyL;
+  $('restoTotal').textContent=fmt(M.leftVal);
+  $('rsCoins').textContent=fmt(M.coinTotal);
+  $('rsGroupsLab').textContent=M.N+(M.N===1?' gruppo da ':' gruppi da ')+fmt(M.groupSum);
+  $('rsGroups').textContent=fmt(M.groupsVal);
+  $('rsLeft').textContent=fmt(M.leftVal);
+  $('stGroupsHead').textContent='Pezzi per gruppo (× '+M.N+')';
+  $('stGroupsTot').textContent=fmt(M.groupSum);
+  $('stNotesTot').textContent=fmt(M.noteTotal);
+  renderTotale();
+  markFirst();
+}
+
+// Pagine di conteggio: schede colorate, aggiungi / rinomina / colora / elimina
+function inkFor(hex){
+  var r=parseInt(hex.substr(1,2),16),g=parseInt(hex.substr(3,2),16),b=parseInt(hex.substr(5,2),16);
+  return (0.299*r+0.587*g+0.114*b)/255>0.62?'#101828':'#FFFFFF';
+}
+function zeros(n){var a=[];for(var i=0;i<n;i++)a.push(0);return a;}
+function renderPages(){
+  var bar=$('pageBar'),sl=bar.scrollLeft,cp=curPage(),selBtn=null;
+  bar.textContent='';
+  S.pages.forEach(function(p){
+    var b=document.createElement('button');b.type='button';b.className='pgchip';b.setAttribute('role','tab');
+    var sel=p.id===cp.id;b.setAttribute('aria-selected',String(sel));
+    if(sel){b.style.background=p.color;b.style.color=inkFor(p.color);selBtn=b;}
+    else{var dot=document.createElement('span');dot.className='dot';dot.style.background=p.color;b.appendChild(dot);}
+    var t=document.createElement('span');t.className='t';t.textContent=pname(p);b.appendChild(t);
+    b.addEventListener('click',function(){S.cur=p.id;$('resetAsk').hidden=false;$('pgDelConfirm').hidden=true;$('resetConfirm').hidden=true;renderPages();update();});
+    bar.appendChild(b);
+  });
+  if(S.pages.length<MAXP){
+    var a=document.createElement('button');a.type='button';a.className='pgchip add';a.textContent='+';a.setAttribute('aria-label','Aggiungi una pagina');
+    a.addEventListener('click',addPage);bar.appendChild(a);
+  }
+  bar.scrollLeft=sl;
+  if(selBtn){
+    var l=selBtn.offsetLeft,w=selBtn.offsetWidth;
+    if(l<bar.scrollLeft)bar.scrollLeft=Math.max(0,l-8);
+    else if(l+w>bar.scrollLeft+bar.clientWidth)bar.scrollLeft=l+w-bar.clientWidth+8;
+  }
+  $('tab-conta').style.setProperty('--pc',cp.color);
+  if(document.activeElement!==$('pgName'))$('pgName').value=cp.name;
+  var sws=$('pgSwatches');sws.textContent='';
+  PALETTE.forEach(function(c){
+    var s=document.createElement('button');s.type='button';s.className='sw';s.style.background=c;
+    s.setAttribute('aria-label','Colore '+c);s.setAttribute('aria-pressed',String(c.toLowerCase()===cp.color.toLowerCase()));
+    s.addEventListener('click',function(){curPage().color=c;renderPages();update();});
+    sws.appendChild(s);
+  });
+  $('pgColor').value=cp.color.toLowerCase();
+  $('pgDelBtn').hidden=S.pages.length<2;
+}
+function addPage(){
+  if(S.pages.length>=MAXP)return;
+  var n=S.pages.length+1,id='p'+Date.now().toString(36);
+  S.pages.push({id:id,name:'Conta '+n,color:PALETTE[(n-1)%PALETTE.length],coins:zeros(COINS.length),notes:zeros(NOTES.length)});
+  S.cur=id;
+  $('pgEdit').hidden=false;$('pgEditBtn').setAttribute('aria-expanded','true');
+  renderPages();update();
+  var bar=$('pageBar');bar.scrollLeft=bar.scrollWidth;
+}
+$('pgEditBtn').addEventListener('click',function(){
+  var open=$('pgEdit').hidden;$('pgEdit').hidden=!open;this.setAttribute('aria-expanded',String(open));
+});
+$('pgName').addEventListener('input',function(){curPage().name=this.value.slice(0,20);renderPages();update();});
+$('pgName').addEventListener('blur',function(){
+  var cp=curPage();
+  if(!cp.name.trim()){cp.name='Conta '+(S.pages.indexOf(cp)+1);this.value=cp.name;renderPages();update();}
+});
+$('pgColor').addEventListener('input',function(){curPage().color=this.value;renderPages();update();});
+$('pgDelBtn').addEventListener('click',function(){
+  $('pgDelMsg').textContent='Elimini «'+pname(curPage())+'»? I suoi conteggi spariscono dai totali.';
+  $('resetAsk').hidden=true;$('pgDelConfirm').hidden=false;
+});
+$('pgDelNo').addEventListener('click',function(){$('pgDelConfirm').hidden=true;$('resetAsk').hidden=false;});
+$('pgDelYes').addEventListener('click',function(){
+  if(S.pages.length<2)return;
+  var i=S.pages.indexOf(curPage());S.pages.splice(i,1);
+  S.cur=S.pages[Math.max(0,i-1)].id;S.manual=null;
+  $('pgDelConfirm').hidden=true;$('resetAsk').hidden=false;
+  renderPages();update();toast('Pagina eliminata');
+});
+
+// Azzera tutti i conti (tutte le pagine; le pagine restano)
+$('allBtn').addEventListener('click',function(){
+  $('allMsg').textContent=S.pages.length>1?'Le quantità di tutte le '+S.pages.length+' pagine tornano a zero. Le pagine restano, con nome e colore. La cifra per gruppo resta com\'è.':'Tutte le quantità tornano a zero. La cifra per gruppo resta com\'è.';
+  $('allAsk').hidden=true;$('allConfirm').hidden=false;
+});
+$('allNo').addEventListener('click',function(){$('allAsk').hidden=false;$('allConfirm').hidden=true;});
+$('allYes').addEventListener('click',function(){
+  S.pages.forEach(function(p){p.coins=zeros(COINS.length);p.notes=zeros(NOTES.length);});
+  S.manual=null;S.lots=null;
+  $('allAsk').hidden=false;$('allConfirm').hidden=true;
+  update();toast('Tutti i conti azzerati');
+});
+
+// Scheda Totale: riepilogo di tutte le pagine
+function renderTotale(){
+  var ul=$('totPages');ul.textContent='';
+  S.pages.forEach(function(p){
+    var s=pageSums(p),li=document.createElement('li');
+    li.tabIndex=0;li.setAttribute('role','button');li.setAttribute('aria-label','Apri '+pname(p));
+    var dot=document.createElement('span');dot.className='pgdot';dot.style.background=p.color;
+    var nm=document.createElement('div');nm.className='nm';
+    var st=document.createElement('strong');st.textContent=pname(p);
+    var sm=document.createElement('small');sm.className='num';sm.textContent='Monete '+fmt(s.c)+' · Banconote '+fmt(s.n);
+    nm.appendChild(st);nm.appendChild(sm);
+    var tot=document.createElement('span');tot.className='num';tot.textContent=fmt(s.t);
+    li.appendChild(dot);li.appendChild(nm);li.appendChild(tot);
+    function go(){S.cur=p.id;renderPages();update();show('conta');}
+    li.addEventListener('click',go);
+    li.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}});
+    ul.appendChild(li);
+  });
+  $('totPagesCount').textContent=S.pages.length+(S.pages.length===1?' pagina':' pagine');
+  $('totCoins').textContent=fmt(M.coinTotal);
+  $('totNotes').textContent=fmt(M.noteTotal);
+  $('totAll').textContent=fmt(M.total);
+  $('totCoinsHead').textContent=fmt(M.coinTotal);
+  $('totNotesHead').textContent=fmt(M.noteTotal);
+  COINS.forEach(function(d,i){var r=totC[i];r.li.hidden=M.C[i]<=0;r.b.textContent=M.C[i]+' pz';r.c.textContent=fmt(M.C[i]*d.c);});
+  NOTES.forEach(function(d,i){var r=totN[i];r.li.hidden=M.Nn[i]<=0;r.b.textContent=M.Nn[i]+' pz';r.c.textContent=fmt(M.Nn[i]*d.c);});
+}
+
+// Schede
+var curTab=null;
+function show(tab){
+  var dir=(curTab&&curTab!==tab)?(TABS.indexOf(tab)>TABS.indexOf(curTab)?'in-next':'in-prev'):'';
+  curTab=tab;
+  TABS.forEach(function(t){$('tab-'+t).hidden=(t!==tab);});
+  var el=$('tab-'+tab);el.classList.remove('in-next','in-prev');
+  if(dir){void el.offsetWidth;el.classList.add(dir);}
+  document.querySelectorAll('.tabs button').forEach(function(b){if(b.dataset.go===tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
+  S.tab=tab;save();window.scrollTo(0,0);
+}
+document.querySelectorAll('.tabs button').forEach(function(b){b.addEventListener('click',function(){show(b.dataset.go);});});
+
+// Azzera
+$('resetBtn').addEventListener('click',function(){
+  $('resetMsg').textContent=S.pages.length>1?'Le quantità di «'+pname(curPage())+'» tornano a zero. Le altre pagine non cambiano. La cifra per gruppo resta com\'è.':'Tutte le quantità tornano a zero. La cifra per gruppo resta com\'è.';
+  $('resetAsk').hidden=true;$('resetConfirm').hidden=false;
+});
+$('resetNo').addEventListener('click',function(){$('resetAsk').hidden=false;$('resetConfirm').hidden=true;});
+$('resetYes').addEventListener('click',function(){
+  var cp=curPage();cp.coins=zeros(COINS.length);cp.notes=zeros(NOTES.length);
+  S.manual=null;S.lots=null;
+  $('resetAsk').hidden=false;$('resetConfirm').hidden=true;
+  update();toast('Conteggio azzerato');
+});
+
+// Copia
+$('copyBtn').addEventListener('click',function(){
+  var text=$('summary').textContent;
+  function fallback(){var r=document.createRange();r.selectNodeContents($('summary'));var s=window.getSelection();s.removeAllRanges();s.addRange(r);toast('Testo selezionato, copialo');}
+  try{navigator.clipboard.writeText(text).then(function(){toast('Riepilogo copiato');},fallback);}catch(e){fallback();}
+});
+
+// Stampa diretta via Web Bluetooth. Protocolli: "gatto" (MX06 e simili, 384 punti per riga) ed ESC/POS
+var PR={dev:null,ch:null,wnr:false,chunk:100,native:false,nid:null,stored:false,skipAuto:false,write:null};
+var PR_KEY='contasoldi-stampante';
+var PR_W=384;
+var PR_SERVICES=[0xae30,0x18f0,0xff00,0xffe0,0xfee7,'49535343-fe7d-4ae5-8fa9-9fafd205e455','e7810a71-73ae-499d-8c15-faa9aef0c3f2'];
+function prSleep(ms){return new Promise(function(r){setTimeout(r,ms);});}
+function prStatus(msg){$('prStatus').textContent=msg;}
+// Immagine -> 1 bit per punto (nero = 1). lsb=true: il punto più a sinistra è il bit 0 (protocollo gatto)
+function prPack(rgba,w,h,lsb){
+  var bpr=w>>3,out=new Uint8Array(bpr*h);
+  for(var y=0;y<h;y++)for(var x=0;x<w;x++){
+    var i=(y*w+x)*4,lum=0.299*rgba[i]+0.587*rgba[i+1]+0.114*rgba[i+2];
+    if(lum<190)out[y*bpr+(x>>3)]|=lsb?(1<<(x&7)):(0x80>>(x&7));
+  }
+  return out;
+}
+function prRender(text,w,lsb){
+  var lines=text.replace(/\s+$/,'').split('\n'),c=document.createElement('canvas'),ctx=c.getContext('2d');
+  var size=28,fam='ui-monospace,Menlo,Consolas,"Courier New",monospace',maxW=0,i;
+  for(;size>=12;size--){
+    ctx.font='700 '+size+'px '+fam;maxW=0;
+    for(i=0;i<lines.length;i++)maxW=Math.max(maxW,ctx.measureText(lines[i]).width);
+    if(maxW<=w-12)break;
+  }
+  var lh=Math.round(size*1.3),h=lines.length*lh+24;
+  c.width=w;c.height=h;
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);
+  ctx.fillStyle='#000';ctx.font='700 '+size+'px '+fam;ctx.textBaseline='top';
+  for(i=0;i<lines.length;i++)ctx.fillText(lines[i],6,12+i*lh);
+  return {w:w,h:h,data:prPack(ctx.getImageData(0,0,w,h).data,w,h,lsb)};
+}
+function prConcat(parts){
+  var len=0,k;for(k=0;k<parts.length;k++)len+=parts[k].length;
+  var all=new Uint8Array(len),o=0;for(k=0;k<parts.length;k++){all.set(parts[k],o);o+=parts[k].length;}
+  return all;
+}
+// ESC/POS: ESC @, GS v 0 a fasce di 200 righe, avanzamento carta
+function prBytesEsc(img){
+  var parts=[new Uint8Array([0x1b,0x40])],bpr=img.w>>3;
+  for(var y=0;y<img.h;y+=200){
+    var n=Math.min(200,img.h-y);
+    parts.push(new Uint8Array([0x1d,0x76,0x30,0x00,bpr&255,bpr>>8,n&255,n>>8]),img.data.subarray(y*bpr,(y+n)*bpr));
+  }
+  parts.push(new Uint8Array([0x1b,0x64,0x04]));
+  return prConcat(parts);
+}
+// Protocollo gatto: pacchetto 51 78 cmd 00 lenLo lenHi dati crc8 ff
+function prCrc8(d){var c=0;for(var i=0;i<d.length;i++){c^=d[i];for(var b=0;b<8;b++)c=(c&0x80)?(((c<<1)^0x07)&255):((c<<1)&255);}return c;}
+function prPkt(cmd,data){
+  var d=Array.prototype.slice.call(data);
+  return [0x51,0x78,cmd,0x00,d.length&255,d.length>>8].concat(d,[prCrc8(d),0xff]);
+}
+function prBytesCat(img,energy,speed){
+  var bpr=img.w>>3,a=[];
+  function add(cmd,data){Array.prototype.push.apply(a,prPkt(cmd,data));}
+  add(0xa3,[0]);add(0xa4,[0x32]);
+  add(0xa6,[0xaa,0x55,0x17,0x38,0x44,0x5f,0x5f,0x5f,0x44,0x38,0x2c]);
+  add(0xaf,[energy&255,energy>>8]);add(0xbe,[0]);add(0xbd,[speed&255]);
+  for(var y=0;y<img.h;y++)add(0xa2,img.data.subarray(y*bpr,(y+1)*bpr));
+  add(0xa1,[60,0]);
+  add(0xa6,[0xaa,0x55,0x17,0,0,0,0,0,0,0,0x17]);add(0xa3,[0]);
+  return new Uint8Array(a);
+}
+function prSel(){var o={};document.querySelectorAll('[data-pr]').forEach(function(c){o[c.dataset.pr]=c.checked;});return o;}
+// Testo grande: ogni riga viene divisa nelle sue colonne (a sinistra / al centro / a destra) e disegnata
+// con un carattere più grande; se una riga non ci sta il carattere si rimpicciolisce solo per quella riga.
+// Nella modalità "molto grande" le righe a tre colonne vanno su due righe (taglio e pezzi, poi il totale).
+function prRenderTok(text,w,lsb,base,split){
+  var lines=text.replace(/\s+$/,'').split('\n'),pad=8,L=pad,R=w-pad;
+  var fam='system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+  var ctx=document.createElement('canvas').getContext('2d');
+  function mw(t,s){ctx.font='700 '+s+'px '+fam;return ctx.measureText(t).width;}
+  function row(tk,size,right){
+    var g=Math.round(size*0.6),s,m,x1;
+    for(s=size;s>=14;s--){
+      m=tk.map(function(t){return mw(t,s);});
+      if(tk.length===1){
+        if(m[0]<=R-L)return {s:s,it:[{t:tk[0],x:right?R:L,a:right?'right':'left'}]};
+      }else if(tk.length===2){
+        if(m[0]+g+m[1]<=R-L)return {s:s,it:[{t:tk[0],x:L,a:'left'},{t:tk[1],x:R,a:'right'}]};
+      }else{
+        x1=L+(R-L)*0.62;
+        if(L+m[0]+g<=x1-m[1]&&x1+g<=R-m[2])return {s:s,it:[{t:tk[0],x:L,a:'left'},{t:tk[1],x:x1,a:'right'},{t:tk[2],x:R,a:'right'}]};
+      }
+    }
+    return {s:14,it:tk.map(function(t,i){return {t:t,x:i?R:L,a:i?'right':'left'};})};
+  }
+  var ops=[],y=10;
+  lines.forEach(function(line){
+    var t=line.trim();
+    if(!t){y+=Math.round(base*0.5);return;}
+    var tk=t.split(/\s{2,}/);
+    if(tk.length>3)tk=[tk[0],tk.slice(1,-1).join(' '),tk[tk.length-1]];
+    var rows=(split&&tk.length===3)?[row([tk[0],tk[1]],base),row([tk[2]],base,true)]:[row(tk,base)];
+    rows.forEach(function(r){ops.push({y:y,s:r.s,it:r.it});y+=Math.round(r.s*1.3);});
+  });
+  var h=y+14,c=ctx.canvas;
+  c.width=w;c.height=h;
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);
+  ctx.fillStyle='#000';ctx.textBaseline='top';
+  ops.forEach(function(o){ctx.font='700 '+o.s+'px '+fam;o.it.forEach(function(i){ctx.textAlign=i.a;ctx.fillText(i.t,i.x,o.y);});});
+  return {w:w,h:h,data:prPack(ctx.getImageData(0,0,w,h).data,w,h,lsb)};
+}
+// Intensità 1-9. 0xBD è un divisore: più è alto più la carta avanza piano (32 = 72 righe/s, 128 = 18 righe/s)
+// e più calore prende ogni riga. L'energia troppo alta, invece, fa scattare l'avanzamento: resta moderata.
+function prLevel(n){return Math.max(1,Math.min(9,n||7));}
+function prEnergy(n){return 20000+(prLevel(n)-1)*3000;}   // 20000 ... 44000
+function prSpeed(n){return 32+(prLevel(n)-1)*12;}         // 32 ... 128
+function prBuild(text){
+  var cat=$('prProto').value==='cat',z=$('prSize').value;
+  var img=z==='n'?prRender(text,PR_W,cat):prRenderTok(text,PR_W,cat,z==='g'?28:38,z==='x');
+  var lv=parseInt($('prDens').value,10);
+  return cat?prBytesCat(img,prEnergy(lv),prSpeed(lv)):prBytesEsc(img);
+}
+function prUuid(n){return typeof n==='number'?('0000'+n.toString(16).padStart(4,'0')+'-0000-1000-8000-00805f9b34fb'):n;}
+function prHex(u8){var s='';for(var i=0;i<u8.length;i++)s+=(u8[i]<16?'0':'')+u8[i].toString(16);return s;}
+function prIsApp(){var C=window.Capacitor;try{return !!(C&&C.isNativePlatform&&C.isNativePlatform());}catch(e){return false;}}
+// Dentro l'app (APK/iOS creata con webapp2app) si usa il plugin Bluetooth nativo
+async function prConnectApp(){
+  var B=window.Capacitor.Plugins&&window.Capacitor.Plugins.BluetoothLe;
+  if(!B)throw new Error('Questa app è stata creata senza il Bluetooth: ricreala con l\'ultima versione di webapp2app.');
+  await B.initialize({androidNeverForLocation:false});
+  var r=null;
+  for(var attempt=0;attempt<2&&!r;attempt++){
+    try{
+      if(!PR.nid&&!PR.skipAuto){
+        // la stampante può essere già collegata al telefono da sola (non compare nella ricerca): la cerco tra i dispositivi collegati o abbinati
+        var cand=[];
+        try{var c1=await B.getConnectedDevices({services:[]});cand=cand.concat(c1.devices||[]);}catch(e){}
+        try{var c2=await B.getBondedDevices();cand=cand.concat(c2.devices||[]);}catch(e){}
+        var seen={},mt=[];
+        cand.forEach(function(x){if(x&&x.deviceId&&!seen[x.deviceId]&&/mx|cat|print|gb0|phomemo/i.test(x.name||'')){seen[x.deviceId]=1;mt.push(x);}});
+        if(mt.length===1){PR.nid=mt[0].deviceId;PR.stored=true;prStatus('Trovata '+(mt[0].name||'la stampante')+', mi collego…');}
+      }
+      if(!PR.nid){var d=await B.requestDevice({optionalServices:PR_SERVICES.map(prUuid)});PR.nid=d.deviceId;}
+      await B.connect({deviceId:PR.nid,timeout:15000});
+      r=await B.getServices({deviceId:PR.nid});
+    }catch(e){
+      if(attempt===0&&PR.stored){PR.nid=null;PR.stored=false;PR.skipAuto=true;continue;} // stampante salvata non raggiungibile: scegline una
+      throw e;
+    }
+  }
+  prSave();
+  var best=null,bsvc=null,score=0;
+  (r.services||[]).forEach(function(s){(s.characteristics||[]).forEach(function(c){
+    var p=c.properties||{};if(!(p.write||p.writeWithoutResponse))return;
+    var sc=(String(s.uuid).indexOf('0000ae30')===0&&String(c.uuid).indexOf('0000ae01')===0)?3:(p.writeWithoutResponse?2:1);
+    if(sc>score){score=sc;best=c;bsvc=s;}
+  });});
+  if(!best)throw new Error('Non trovo un canale di scrittura su questa stampante.');
+  var nr=!!(best.properties&&best.properties.writeWithoutResponse),id=PR.nid,sv=bsvc.uuid,ch=best.uuid;
+  PR.native=true;PR.chunk=100;PR.wnr=nr;
+  PR.write=function(part){
+    var o={deviceId:id,service:sv,characteristic:ch,value:prHex(part)};
+    return nr?B.writeWithoutResponse(o):B.write(o);
+  };
+}
+// Nel browser (Chrome su Android) si usa il Bluetooth web
+async function prConnect(){
+  if(prIsApp())return prConnectApp();
+  if(!navigator.bluetooth){
+    var inFrame=false;try{inFrame=window.top!==window.self;}catch(e){inFrame=true;}
+    var ua=navigator.userAgent||'',wv=/; wv\)|Version\/[\d.]+ Chrome/.test(ua);
+    throw new Error('Bluetooth web non disponibile qui. Pagina '+(inFrame?'incorporata in un riquadro':'a tutto schermo')+', '+(window.isSecureContext?'connessione sicura':'connessione NON sicura')+(wv?', dentro una WebView (non Chrome)':'')+(/Android/.test(ua)?'':', non Android')+'. Serve Chrome su Android con la pagina aperta direttamente, oppure l\'app creata con webapp2app.');
+  }
+  if(PR.ch&&PR.dev&&PR.dev.gatt.connected)return;
+  var dev=PR.dev||await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:PR_SERVICES});
+  PR.dev=dev;PR.ch=null;PR.native=false;
+  var srv=await dev.gatt.connect(),best=null,i,j;
+  try{var s=await srv.getPrimaryService(0xae30);best=await s.getCharacteristic(0xae01);}catch(e){best=null;}
+  if(!best){
+    var svcs=await srv.getPrimaryServices();
+    for(i=0;i<svcs.length;i++){
+      var chs=await svcs[i].getCharacteristics();
+      for(j=0;j<chs.length;j++){
+        var p=chs[j].properties;
+        if(p.writeWithoutResponse){best=chs[j];break;}
+        if(p.write&&!best)best=chs[j];
+      }
+      if(best&&best.properties.writeWithoutResponse)break;
+    }
+  }
+  if(!best)throw new Error('Non trovo un canale di scrittura su questa stampante.');
+  PR.ch=best;PR.wnr=!!best.properties.writeWithoutResponse;PR.chunk=100;
+  PR.write=function(part){return PR.wnr?PR.ch.writeValueWithoutResponse(part):PR.ch.writeValueWithResponse(part);};
+}
+async function prSend(bytes){
+  var pos=0;
+  while(pos<bytes.length){
+    var part=bytes.subarray(pos,pos+PR.chunk);
+    try{await PR.write(part);}
+    catch(e){
+      if(PR.chunk>20){PR.chunk=20;continue;}
+      throw e;
+    }
+    pos+=part.length;
+    if(PR.native||PR.wnr)await prSleep(20);
+  }
+}
+$('prBtn').addEventListener('click',async function(){
+  var b=$('prBtn');b.disabled=true;
+  try{
+    var sel=prSel(),txt=buildText(sel);
+    if(!txt.trim()){prStatus('Seleziona almeno una voce da stampare.');return;}
+    prStatus('Connessione alla stampante…');
+    await prConnect();
+    prStatus('Stampa in corso…');
+    await prSend(prBuild(txt));
+    prStatus('Stampa inviata.');toast('Stampa inviata');
+  }catch(e){
+    prStatus(e&&e.name==='NotFoundError'?'Nessuna stampante scelta.':'Errore: '+(e&&e.message?e.message:e));
+  }finally{b.disabled=false;}
+});
+try{var prS=JSON.parse(localStorage.getItem(PR_KEY)||'null');if(prS){if(prS.p==='cat'||prS.p==='escpos')$('prProto').value=prS.p;if(prS.v===2&&prS.l>=1&&prS.l<=9)$('prDens').value=String(prS.l);if(prS.z==='g'||prS.z==='x')$('prSize').value=prS.z;if(prS.n){PR.nid=prS.n;PR.stored=true;}if(prS.s)document.querySelectorAll('[data-pr]').forEach(function(c){if(prS.s[c.dataset.pr]===false)c.checked=false;});}}catch(e){}
+function prSave(){try{localStorage.setItem(PR_KEY,JSON.stringify({v:2,p:$('prProto').value,l:parseInt($('prDens').value,10),z:$('prSize').value,s:prSel(),n:PR.nid||null}));}catch(e){}}
+function prDensLabel(){$('prDensVal').textContent=$('prDens').value;}
+prDensLabel();
+$('prDens').addEventListener('input',prDensLabel);
+$('prProto').addEventListener('change',prSave);$('prDens').addEventListener('change',prSave);$('prSize').addEventListener('change',prSave);
+document.querySelectorAll('[data-pr]').forEach(function(c){c.addEventListener('change',prSave);});
+
+// Tasto Avanti/Invio della tastiera numerica: passa al campo successivo
+// Righe nascoste (tagli a zero) sono saltate; lo scorrimento tiene il campo nella parte visibile sopra la tastiera
+function isVisible(el){return !!(el.offsetWidth||el.offsetHeight||el.getClientRects().length);}
+function keepInView(el){
+  var vv=window.visualViewport,vh=vv?vv.height:window.innerHeight;
+  var hdr=document.querySelector('.top'),top=hdr?hdr.getBoundingClientRect().bottom:0;
+  var r=el.getBoundingClientRect();
+  var target=top+(vh-top)*0.4;
+  var delta=(r.top+r.height/2)-target;
+  if(Math.abs(delta)>8)window.scrollBy(0,delta);
+}
+function nextField(from){
+  var sec=from.closest('section[data-tab]');if(!sec)return;
+  var list=Array.prototype.slice.call(sec.querySelectorAll('.field input, .stepper input'));
+  var idx=list.indexOf(from),next=null;
+  for(var i=idx+1;i<list.length;i++){if(isVisible(list[i])){next=list[i];break;}}
+  if(next){
+    try{next.focus({preventScroll:true});}catch(e){next.focus();}
+    keepInView(next);
+    setTimeout(function(){keepInView(next);},120);
+  }else from.blur();
+}
+var kbTimer=null;
+function isField(t){return t&&t.matches&&t.matches('.stepper input, .field input, .pg-name');}
+document.addEventListener('focusin',function(e){
+  if(!isField(e.target))return;
+  clearTimeout(kbTimer);document.body.classList.add('kb');
+  var t=e.target;
+  setTimeout(function(){keepInView(t);},80);
+  setTimeout(function(){if(document.activeElement===t)keepInView(t);},320);
+});
+document.addEventListener('focusout',function(){
+  clearTimeout(kbTimer);
+  kbTimer=setTimeout(function(){if(!isField(document.activeElement))document.body.classList.remove('kb');},120);
+});
+if(window.visualViewport){window.visualViewport.addEventListener('resize',function(){
+  var a=document.activeElement;if(isField(a))keepInView(a);
+});}
+$('targetInput').setAttribute('enterkeyhint','next');
+document.addEventListener('keydown',function(e){
+  var t=e.target;
+  if(!isField(t))return;
+  if(e.key==='Enter'||e.key==='Next'||e.keyCode===13){e.preventDefault();if(t.matches('.pg-name'))t.blur();else nextField(t);}
+});
+
+// Swipe orizzontale per cambiare scheda (non parte da campi, tastiera aperta o riepilogo scorrevole)
+var sw=null;
+document.addEventListener('touchstart',function(e){
+  var t=e.target,p=e.touches[0];
+  if(e.touches.length!==1||document.body.classList.contains('kb')||(t.closest&&t.closest('input,.scroll-x,.tabs'))){sw=null;return;}
+  sw={x:p.clientX,y:p.clientY,t:Date.now()};
+},{passive:true});
+document.addEventListener('touchend',function(e){
+  if(!sw)return;
+  var p=e.changedTouches[0],dx=p.clientX-sw.x,dy=p.clientY-sw.y,dt=Date.now()-sw.t;sw=null;
+  if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.5||dt>700)return;
+  var i=TABS.indexOf(S.tab),n=i+(dx<0?1:-1);
+  if(n>=0&&n<TABS.length)show(TABS[n]);
+},{passive:true});
+document.addEventListener('touchcancel',function(){sw=null;},{passive:true});
+
+// Aggiornamenti online (GitHub Pages)
+var MKN=34,UPD_KEY='cs_upd';
+function mkNum(t){var m=/window\.__MKB="Mk (\d+)"/.exec(String(t||''));return m?+m[1]:0;}
+function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function lsSet(k,v){try{localStorage.setItem(k,v);return true;}catch(e){return false;}}
+lsSet('cs_ok',String(MKN));
+function updBanner(n){
+  if($('updb'))return;
+  var d=document.createElement('div');d.id='updb';d.className='updb';
+  var sp=document.createElement('span');sp.textContent='Nuova versione pronta (Mk '+n+')';
+  var b=document.createElement('button');b.type='button';b.textContent='Aggiorna';
+  b.addEventListener('click',function(){location.reload();});
+  d.appendChild(sp);d.appendChild(b);document.body.appendChild(d);
+}
+async function checkUpd(manual){
+  var msg=$('updMsg');
+  try{
+    var r=await fetch(window.__UPD_URL+'?t='+Date.now(),{cache:'no-store'});
+    if(!r.ok)throw new Error('http');
+    var t=await r.text(),n=mkNum(t);
+    if(!n||t.length<30000)throw new Error('bad');
+    if(n>MKN){
+      if(n>mkNum(lsGet(UPD_KEY))&&!lsSet(UPD_KEY,t))throw new Error('store');
+      updBanner(n);msg.textContent='Nuova versione Mk '+n+' pronta.';
+    }else if(manual)msg.textContent='Hai già l\'ultima versione (Mk '+MKN+').';
+    else msg.textContent='';
+  }catch(e){if(manual)msg.textContent='Non riesco a controllare: serve internet.';}
+}
+$('updBtn').addEventListener('click',function(){$('updMsg').textContent='Controllo…';checkUpd(true);});
+setTimeout(function(){checkUpd(false);},4000);
+
+show(S.tab);renderPages();update();
+})();
+</script>
+</body></html>
